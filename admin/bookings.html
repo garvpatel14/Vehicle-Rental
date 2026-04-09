@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All Bookings — Admin VehicleBook</title>
+  <link rel="stylesheet" href="../assets/css/main.css" />
+  <link rel="stylesheet" href="../assets/css/admin.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="bg-glow bg-glow--purple"></div>
+
+  <div class="admin-layout">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="admin-sidebar__logo">
+        <div class="navbar__logo-icon">🚗</div>
+        <div>
+          <div style="font-family:var(--font-display);font-weight:700;font-size:0.95rem">VehicleBook</div>
+          <div style="font-size:0.7rem;color:var(--clr-danger);font-weight:700;text-transform:uppercase;letter-spacing:0.08em">Admin Panel</div>
+        </div>
+      </div>
+      <nav class="admin-nav">
+        <a href="dashboard.html"    class="admin-nav__item">📊 Dashboard</a>
+        <a href="verify-users.html" class="admin-nav__item">👤 User Verification</a>
+        <a href="vehicles.html"     class="admin-nav__item">🚗 Fleet Management</a>
+        <a href="bookings.html"     class="admin-nav__item active">📋 All Bookings</a>
+        <a href="fleet-map.html"    class="admin-nav__item">🗺️ Fleet Map</a>
+      </nav>
+      <div class="admin-sidebar__footer">
+        <button class="btn btn--ghost btn--sm btn--full" onclick="signOut()">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <div>
+          <h1 class="admin-page-title">All Bookings</h1>
+          <p class="admin-page-sub">Complete booking history across all users</p>
+        </div>
+        <div class="admin-time" id="admin-time"></div>
+      </div>
+
+      <!-- Stats -->
+      <div class="grid grid-4 gap-3 animate-fade-up" style="margin-bottom:2rem">
+        <div class="stat-card">
+          <div class="stat-card__icon" style="background:rgba(108,99,255,0.15);color:var(--clr-primary)">📋</div>
+          <div class="stat-card__label">Total Bookings</div>
+          <div class="stat-card__value" id="b-total">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__icon" style="background:rgba(0,217,163,0.15);color:var(--clr-success)">🟢</div>
+          <div class="stat-card__label">Active Now</div>
+          <div class="stat-card__value" id="b-active">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__icon" style="background:rgba(56,189,248,0.15);color:var(--clr-info)">✅</div>
+          <div class="stat-card__label">Completed</div>
+          <div class="stat-card__value" id="b-completed">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__icon" style="background:rgba(255,184,0,0.15);color:var(--clr-warning)">💰</div>
+          <div class="stat-card__label">Total Revenue</div>
+          <div class="stat-card__value" id="b-revenue">—</div>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="card animate-fade-up" style="padding:1rem 1.5rem;margin-bottom:1.5rem;display:flex;gap:1rem;flex-wrap:wrap;align-items:center">
+        <div class="filter-tabs" id="status-filter">
+          <button class="filter-tab active" onclick="filterStatus('all',this)">All</button>
+          <button class="filter-tab" onclick="filterStatus('active',this)">Active</button>
+          <button class="filter-tab" onclick="filterStatus('reserved',this)">Reserved</button>
+          <button class="filter-tab" onclick="filterStatus('completed',this)">Completed</button>
+          <button class="filter-tab" onclick="filterStatus('cancelled',this)">Cancelled</button>
+        </div>
+        <div style="flex:1"></div>
+        <input type="text" class="input" placeholder="🔍 Search user or vehicle…"
+               style="max-width:240px;padding:0.5rem 1rem;font-size:0.85rem"
+               oninput="searchBookings(this.value)" />
+      </div>
+
+      <!-- Bookings Table -->
+      <div class="table-wrap animate-fade-up">
+        <table>
+          <thead>
+            <tr>
+              <th>Booking ID</th>
+              <th>User</th>
+              <th>Vehicle</th>
+              <th>Start Time</th>
+              <th>Duration</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="bookings-tbody">
+            <tr><td colspan="8" style="text-align:center;padding:3rem"><div class="spinner"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script src="../assets/js/supabase-client.js"></script>
+  <script>
+    let allBookings = [];
+    let displayedBookings = [];
+    let currentStatus = 'all';
+    let searchQuery   = '';
+
+    (async () => {
+      await requireAdmin('../index.html');
+      startClock();
+      await loadBookings();
+      subscribeRealtime();
+    })();
+
+    function startClock() {
+      const el = document.getElementById('admin-time');
+      setInterval(() => { if (el) el.textContent = new Date().toLocaleTimeString('en-IN'); }, 1000);
+    }
+
+    async function loadBookings() {
+      const { data, error } = await _supabase
+        .from('bookings')
+        .select('*, vehicles(name,type), profiles(full_name,phone)')
+        .order('created_at', { ascending: false });
+
+      if (error) { showToast('Failed to load bookings', 'error'); return; }
+      allBookings = data || [];
+      updateStats();
+      applyFilters();
+    }
+
+    function updateStats() {
+      const completed = allBookings.filter(b => b.status === 'completed');
+      document.getElementById('b-total').textContent     = allBookings.length;
+      document.getElementById('b-active').textContent    = allBookings.filter(b => ['active','in_transit','reserved'].includes(b.status)).length;
+      document.getElementById('b-completed').textContent = completed.length;
+      document.getElementById('b-revenue').textContent   = formatCurrency(completed.reduce((s,b) => s + (b.total_cost||0), 0));
+    }
+
+    function filterStatus(status, btn) {
+      currentStatus = status;
+      document.querySelectorAll('#status-filter .filter-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      applyFilters();
+    }
+
+    function searchBookings(q) { searchQuery = q.toLowerCase(); applyFilters(); }
+
+    function applyFilters() {
+      displayedBookings = allBookings.filter(b => {
+        if (currentStatus !== 'all' && b.status !== currentStatus) return false;
+        if (searchQuery) {
+          const match = (b.profiles?.full_name || '').toLowerCase().includes(searchQuery)
+                     || (b.vehicles?.name     || '').toLowerCase().includes(searchQuery)
+                     || b.id.toLowerCase().includes(searchQuery);
+          if (!match) return false;
+        }
+        return true;
+      });
+      renderTable();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('bookings-tbody');
+      if (!displayedBookings.length) {
+        tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state" style="padding:2rem">
+          <div class="empty-state__icon">📭</div>
+          <div class="empty-state__title">No bookings found</div>
+        </div></td></tr>`;
+        return;
+      }
+
+      const statusMap = {
+        reserved:   ['badge--primary', 'Reserved'],
+        active:     ['badge--success badge--dot', 'Active'],
+        in_transit: ['badge--warning badge--dot', 'In Transit'],
+        completed:  ['badge--info',    'Completed'],
+        cancelled:  ['badge--danger',  'Cancelled']
+      };
+
+      tbody.innerHTML = displayedBookings.map(b => {
+        const icon = b.vehicles?.type === 'bike' ? '🏍️' : '🚗';
+        const [badgeCls, badgeTxt] = statusMap[b.status] || ['badge--info', b.status];
+        const dur = b.start_time && b.end_time
+          ? msToHrMin(new Date(b.end_time) - new Date(b.start_time))
+          : (b.start_time ? msToHrMin(Date.now() - new Date(b.start_time)) + ' (live)' : '—');
+
+        return `
+          <tr>
+            <td style="font-family:monospace;font-size:0.8rem;color:var(--clr-text-2)">#${b.id.slice(0,8).toUpperCase()}</td>
+            <td>
+              <div style="font-weight:600;font-size:0.875rem">${b.profiles?.full_name || '—'}</div>
+              <div style="font-size:0.75rem;color:var(--clr-text-3)">${b.profiles?.phone || ''}</div>
+            </td>
+            <td>
+              <div style="display:flex;align-items:center;gap:0.5rem">
+                <span>${icon}</span>
+                <span style="font-weight:600;font-size:0.875rem">${b.vehicles?.name || '—'}</span>
+              </div>
+            </td>
+            <td style="font-size:0.8rem;color:var(--clr-text-2)">${b.start_time ? formatDate(b.start_time) : '—'}</td>
+            <td>${dur}</td>
+            <td style="font-weight:700;color:var(--clr-primary-light)">${formatCurrency(b.total_cost || 0)}</td>
+            <td><span class="badge ${badgeCls}">${badgeTxt}</span></td>
+            <td>
+              <div style="display:flex;gap:0.4rem;flex-wrap:wrap">
+                ${b.status === 'active' || b.status === 'in_transit'
+                  ? `<button class="btn btn--danger btn--sm" onclick="forceEndBooking('${b.id}','${b.vehicle_id}')">■ End</button>`
+                  : ''}
+                ${b.invoice_url
+                  ? `<a href="${b.invoice_url}" target="_blank" class="btn btn--ghost btn--sm">📄 Invoice</a>`
+                  : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function forceEndBooking(bookingId, vehicleId) {
+      if (!confirm('Force-end this trip? This will mark it as completed.')) return;
+      await _supabase.from('bookings').update({ status: 'completed', end_time: new Date().toISOString() }).eq('id', bookingId);
+      await _supabase.from('vehicles').update({ status: 'available' }).eq('id', vehicleId);
+      showToast('Booking ended and vehicle reset to Available.', 'success');
+      await loadBookings();
+    }
+
+    function subscribeRealtime() {
+      _supabase.channel('admin-bookings')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, () => loadBookings())
+        .subscribe();
+    }
+
+    function msToHrMin(ms) {
+      if (!ms || ms < 0) return '—';
+      const h = Math.floor(ms / 3600000);
+      const m = Math.floor((ms % 3600000) / 60000);
+      return h > 0 ? `${h}h ${m}m` : `${m}m`;
+    }
+  </script>
+</body>
+</html>

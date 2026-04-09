@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Verification — Admin VehicleBook</title>
+  <link rel="stylesheet" href="../assets/css/main.css" />
+  <link rel="stylesheet" href="../assets/css/admin.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="bg-glow bg-glow--purple"></div>
+
+  <div class="admin-layout">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="admin-sidebar__logo">
+        <div class="navbar__logo-icon">🚗</div>
+        <div>
+          <div style="font-family:var(--font-display);font-weight:700;font-size:0.95rem">VehicleBook</div>
+          <div style="font-size:0.7rem;color:var(--clr-danger);font-weight:700;text-transform:uppercase;letter-spacing:0.08em">Admin Panel</div>
+        </div>
+      </div>
+      <nav class="admin-nav">
+        <a href="dashboard.html" class="admin-nav__item">📊 Dashboard</a>
+        <a href="verify-users.html" class="admin-nav__item active">👤 User Verification</a>
+        <a href="fleet-map.html" class="admin-nav__item">🗺️ Fleet Map</a>
+      </nav>
+      <div class="admin-sidebar__footer">
+        <button class="btn btn--ghost btn--sm btn--full" onclick="signOut()">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <div>
+          <h1 class="admin-page-title">User Verification</h1>
+          <p class="admin-page-sub">Review and approve KYC documents</p>
+        </div>
+        <div class="filter-tabs">
+          <button class="filter-tab active" onclick="filterUsers('pending',this)">Pending</button>
+          <button class="filter-tab" onclick="filterUsers('verified',this)">Verified</button>
+          <button class="filter-tab" onclick="filterUsers('rejected',this)">Rejected</button>
+          <button class="filter-tab" onclick="filterUsers('all',this)">All</button>
+        </div>
+      </div>
+
+      <!-- Users Table -->
+      <div class="table-wrap animate-fade-up">
+        <table id="users-table">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Documents</th>
+              <th>Submitted</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="users-tbody">
+            <tr><td colspan="7" style="text-align:center;padding:3rem">
+              <div class="spinner"></div>
+            </td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <!-- Document Preview Modal -->
+  <div class="modal-backdrop" id="docs-modal">
+    <div class="modal" style="max-width:600px">
+      <div class="modal__header">
+        <h2 class="modal__title">📋 KYC Documents — <span id="modal-user-name"></span></h2>
+        <button class="modal__close" onclick="closeDocsModal()">✕</button>
+      </div>
+      <div class="doc-preview-wrap" id="doc-preview-content"></div>
+      <div style="display:flex;gap:0.75rem;margin-top:1.5rem" id="modal-action-btns"></div>
+    </div>
+  </div>
+
+  <script src="../assets/js/supabase-client.js"></script>
+  <script>
+    let allUsers = [];
+    let currentFilter = 'pending';
+    let selectedUserId = null;
+
+    (async () => {
+      await requireAdmin('../index.html');
+      await loadUsers();
+    })();
+
+    async function loadUsers() {
+      const { data, error } = await _supabase
+        .from('profiles')
+        .select(`*, documents(*)`)
+        .order('created_at', { ascending: false });
+
+      allUsers = data || [];
+      renderTable(allUsers.filter(u => u.verification_status === 'pending'));
+    }
+
+    function filterUsers(status, btn) {
+      currentFilter = status;
+      document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      const filtered = status === 'all' ? allUsers : allUsers.filter(u => u.verification_status === status);
+      renderTable(filtered);
+    }
+
+    function renderTable(users) {
+      const tbody = document.getElementById('users-tbody');
+      if (!users.length) {
+        tbody.innerHTML = `<tr><td colspan="7">
+          <div class="empty-state" style="padding:2rem">
+            <div class="empty-state__icon">📭</div>
+            <div class="empty-state__title">No users in this category</div>
+          </div>
+        </td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = users.map(u => {
+        const docs = u.documents || [];
+        const hasLicense = docs.some(d => d.type === 'driving_license');
+        const hasAadhar  = docs.some(d => d.type === 'aadhar_card');
+        const docStatus  = hasLicense && hasAadhar ? `<span class="badge badge--success">✓ Both uploaded</span>`
+                         : hasLicense || hasAadhar  ? `<span class="badge badge--warning">⚠ Partial</span>`
+                         : `<span class="badge badge--danger">✗ Missing</span>`;
+
+        const statusCfg = {
+          pending:  'badge--warning',
+          verified: 'badge--success',
+          rejected: 'badge--danger'
+        }[u.verification_status] || 'badge--info';
+
+        const canApprove = u.verification_status !== 'verified';
+        const canReject  = u.verification_status !== 'rejected';
+
+        return `
+          <tr class="user-verify-row">
+            <td>
+              <div style="display:flex;align-items:center;gap:0.75rem">
+                <div style="width:36px;height:36px;border-radius:50%;background:var(--grad-primary);
+                    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;color:#fff;flex-shrink:0">
+                  ${(u.full_name||u.email||'?').charAt(0).toUpperCase()}
+                </div>
+                <span style="font-weight:600">${u.full_name || '—'}</span>
+              </div>
+            </td>
+            <td style="font-size:0.85rem;color:var(--clr-text-2)">${u.id && allUsers.find(x=>x.id===u.id)?.email || '—'}</td>
+            <td>${u.phone || '—'}</td>
+            <td>${docStatus}</td>
+            <td style="font-size:0.8rem;color:var(--clr-text-2)">${u.created_at ? new Date(u.created_at).toLocaleDateString('en-IN') : '—'}</td>
+            <td><span class="badge ${statusCfg}">${u.verification_status}</span></td>
+            <td style="display:flex;gap:0.5rem;flex-wrap:wrap">
+              <button class="btn btn--ghost btn--sm" onclick="viewDocs('${u.id}')">👁️ Docs</button>
+              ${canApprove ? `<button class="btn btn--success btn--sm" onclick="setStatus('${u.id}','verified')">✓ Verify</button>` : ''}
+              ${canReject  ? `<button class="btn btn--danger btn--sm" onclick="setStatus('${u.id}','rejected')">✗ Reject</button>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function viewDocs(userId) {
+      selectedUserId = userId;
+      const user = allUsers.find(u => u.id === userId);
+      const docs = user?.documents || [];
+
+      document.getElementById('modal-user-name').textContent = user?.full_name || 'Unknown';
+
+      const content = document.getElementById('doc-preview-content');
+      if (!docs.length) {
+        content.innerHTML = `<div class="empty-state" style="padding:1.5rem"><div class="empty-state__icon">📭</div><div class="empty-state__title">No documents uploaded</div></div>`;
+      } else {
+        content.innerHTML = docs.map(d => {
+          const label = d.type === 'driving_license' ? '🪪 Driving License' : '🆔 Aadhar Card';
+          const isPdf = d.file_url?.endsWith('.pdf');
+          return `
+            <div class="doc-preview-item">
+              <div class="doc-preview-label">${label}</div>
+              ${isPdf
+                ? `<div style="padding:1rem;text-align:center"><a href="${d.file_url}" target="_blank" class="btn btn--ghost btn--sm">📄 Open PDF</a></div>`
+                : `<img class="doc-preview-img" src="${d.file_url}" alt="${label}" />`
+              }
+            </div>
+          `;
+        }).join('');
+      }
+
+      const btns = document.getElementById('modal-action-btns');
+      btns.innerHTML = `
+        <button class="btn btn--success" style="flex:1" onclick="setStatus('${userId}','verified');closeDocsModal()">✓ Verify User</button>
+        <button class="btn btn--danger"  style="flex:1" onclick="setStatus('${userId}','rejected');closeDocsModal()">✗ Reject</button>
+        <button class="btn btn--ghost"   onclick="closeDocsModal()">Cancel</button>
+      `;
+
+      document.getElementById('docs-modal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDocsModal() {
+      document.getElementById('docs-modal').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    async function setStatus(userId, status) {
+      const { error } = await _supabase
+        .from('profiles')
+        .update({ verification_status: status })
+        .eq('id', userId);
+
+      if (error) { showToast('Update failed: ' + error.message, 'error'); return; }
+
+      const emoji = status === 'verified' ? '✅' : '❌';
+      showToast(`${emoji} User ${status} successfully!`, status === 'verified' ? 'success' : 'error');
+
+      // Update local data
+      allUsers = allUsers.map(u => u.id === userId ? { ...u, verification_status: status } : u);
+      filterUsers(currentFilter, document.querySelector('.filter-tab.active'));
+    }
+
+    // Close modal on backdrop click
+    document.getElementById('docs-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'docs-modal') closeDocsModal();
+    });
+  </script>
+</body>
+</html>

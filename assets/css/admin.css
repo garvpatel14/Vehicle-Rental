@@ -1,0 +1,255 @@
+/* ============================================================
+   Admin Panel Styles
+   ============================================================ */
+
+/* ── Admin Layout ─────────────────────────────────────────── */
+.admin-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: 100vh;
+}
+
+/* ── Admin Sidebar ────────────────────────────────────────── */
+.admin-sidebar {
+  background: var(--clr-bg-2);
+  border-right: 1px solid var(--clr-border);
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.admin-sidebar__logo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--clr-border);
+  margin-bottom: 1.5rem;
+}
+
+.admin-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1;
+}
+
+.admin-nav__item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  color: var(--clr-text-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all var(--transition-fast);
+  position: relative;
+}
+
+.admin-nav__item:hover {
+  color: var(--clr-text);
+  background: var(--clr-surface-2);
+}
+
+.admin-nav__item.active {
+  color: var(--clr-text);
+  background: rgba(108,99,255,0.12);
+  border: 1px solid rgba(108,99,255,0.2);
+}
+
+.admin-nav__badge {
+  margin-left: auto;
+  background: var(--clr-danger);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--radius-full);
+  min-width: 20px;
+  text-align: center;
+}
+
+.admin-sidebar__footer {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--clr-border);
+  margin-top: auto;
+}
+
+/* ── Admin Main ───────────────────────────────────────────── */
+.admin-main {
+  padding: 2rem 2.5rem;
+  background: var(--clr-bg);
+  overflow-y: auto;
+}
+
+.admin-topbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.admin-page-title {
+  font-size: 1.7rem;
+  font-weight: 800;
+}
+
+.admin-page-sub {
+  color: var(--clr-text-2);
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+}
+
+.admin-time {
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  color: var(--clr-text-2);
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-sm);
+  padding: 0.4rem 0.85rem;
+}
+
+/* ── SOS Alert Items ──────────────────────────────────────── */
+.sos-alert-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: rgba(255,77,106,0.06);
+  border: 1px solid rgba(255,77,106,0.25);
+  border-radius: var(--radius-md);
+  margin-bottom: 0.75rem;
+  animation: slideIn 0.3s ease;
+}
+
+.sos-alert-item__icon {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+  animation: pulse-dot 1s infinite;
+}
+
+.sos-alert-item__info { flex: 1; }
+.sos-alert-item__name  { font-weight: 700; font-size: 0.9rem; }
+.sos-alert-item__meta  { font-size: 0.8rem; color: var(--clr-text-2); margin-top: 0.2rem; }
+.sos-alert-item__time  { font-size: 0.75rem; color: var(--clr-text-3); }
+
+/* ── Active Booking List Items ────────────────────────────── */
+.active-booking-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  background: var(--clr-surface-2);
+  border-radius: var(--radius-md);
+  transition: background var(--transition-fast);
+}
+
+.active-booking-item:hover { background: var(--clr-surface-3); }
+.active-booking-item__icon { font-size: 1.3rem; flex-shrink: 0; }
+.active-booking-item__name { font-weight: 600; font-size: 0.875rem; }
+.active-booking-item__sub  { font-size: 0.75rem; color: var(--clr-text-2); margin-top: 0.1rem; }
+
+/* ── Verify Users Table ───────────────────────────────────── */
+.user-verify-row { cursor: default; }
+.user-verify-row td:last-child { display: flex; gap: 0.5rem; align-items: center; }
+
+/* ── Document Preview Modal ───────────────────────────────── */
+.doc-preview-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.doc-preview-item {
+  background: var(--clr-surface-2);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.doc-preview-label {
+  padding: 0.6rem 1rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--clr-text-2);
+  border-bottom: 1px solid var(--clr-border);
+}
+
+.doc-preview-img {
+  width: 100%;
+  max-height: 200px;
+  object-fit: contain;
+  background: var(--clr-bg);
+  padding: 0.5rem;
+}
+
+/* ── Fleet Map Layout ─────────────────────────────────────── */
+.fleet-layout {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  height: 100vh;
+}
+
+.fleet-sidebar {
+  background: var(--clr-bg-2);
+  border-right: 1px solid var(--clr-border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.fleet-sidebar__header {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--clr-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.fleet-vehicle-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.fleet-vehicle-item {
+  padding: 0.85rem 1rem;
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.fleet-vehicle-item:hover,
+.fleet-vehicle-item.selected {
+  border-color: rgba(108,99,255,0.4);
+  background: var(--clr-surface-2);
+}
+
+.fleet-vehicle-item__name { font-weight: 600; font-size: 0.875rem; }
+.fleet-vehicle-item__coords { font-size: 0.75rem; color: var(--clr-text-3); margin-top: 0.2rem; font-family: monospace; }
+.fleet-vehicle-item__status { margin-top: 0.4rem; }
+
+/* ── Responsive ─────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .admin-layout { grid-template-columns: 1fr; }
+  .admin-sidebar { display: none; }
+  .admin-main { padding: 1.5rem; }
+  .fleet-layout { grid-template-columns: 1fr; }
+  .fleet-sidebar { display: none; }
+}

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book a Vehicle — VehicleBook</title>
+  <meta name="description" content="Browse and book bikes and cars instantly. Filter by type and fuel. Real-time availability." />
+  <link rel="stylesheet" href="assets/css/main.css" />
+  <link rel="stylesheet" href="assets/css/catalog.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="bg-glow bg-glow--purple"></div>
+  <div class="bg-glow bg-glow--orange"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="dashboard.html" class="navbar__logo">
+      <div class="navbar__logo-icon">🚗</div>
+      VehicleBook
+    </a>
+    <ul class="navbar__nav">
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="catalog.html" class="active">Book Vehicle</a></li>
+      <li><a href="verify.html">Verification</a></li>
+    </ul>
+    <div class="navbar__actions">
+      <button class="btn btn--ghost btn--sm" onclick="signOut()">Sign Out</button>
+    </div>
+  </nav>
+
+  <main class="page-main">
+    <div class="container section">
+
+      <!-- Header -->
+      <div class="section-header animate-fade-up">
+        <div class="section-header__label">🚗 Vehicle Fleet</div>
+        <h1 class="section-header__title">Choose Your Ride</h1>
+        <p class="section-header__subtitle">Real-time availability • Instant booking • Digital receipt</p>
+      </div>
+
+      <!-- Filters Bar -->
+      <div class="filters-bar card animate-fade-up" style="animation-delay:0.1s">
+        <div class="filters-bar__group">
+          <label class="filters-bar__label">Vehicle Type</label>
+          <div class="filter-chip-group" id="filter-type">
+            <button class="filter-chip active" data-val="all" onclick="setFilter('type','all',this)">All</button>
+            <button class="filter-chip" data-val="bike" onclick="setFilter('type','bike',this)">🏍️ Bike</button>
+            <button class="filter-chip" data-val="car" onclick="setFilter('type','car',this)">🚗 Car</button>
+          </div>
+        </div>
+        <div class="filters-bar__divider"></div>
+        <div class="filters-bar__group">
+          <label class="filters-bar__label">Fuel Type</label>
+          <div class="filter-chip-group" id="filter-fuel">
+            <button class="filter-chip active" data-val="all" onclick="setFilter('fuel','all',this)">All</button>
+            <button class="filter-chip" data-val="petrol" onclick="setFilter('fuel','petrol',this)">⛽ Petrol</button>
+            <button class="filter-chip" data-val="ev" onclick="setFilter('fuel','ev',this)">⚡ EV</button>
+          </div>
+        </div>
+        <div class="filters-bar__divider"></div>
+        <div class="filters-bar__group">
+          <label class="filters-bar__label">Availability</label>
+          <div class="filter-chip-group" id="filter-avail">
+            <button class="filter-chip active" data-val="all" onclick="setFilter('avail','all',this)">All</button>
+            <button class="filter-chip" data-val="available" onclick="setFilter('avail','available',this)">✅ Available</button>
+          </div>
+        </div>
+        <div style="flex:1"></div>
+        <div class="filters-bar__count">
+          <span id="vehicle-count">0</span> vehicles found
+        </div>
+      </div>
+
+      <!-- Vehicle Grid -->
+      <div class="grid grid-auto vehicle-grid" id="vehicle-grid">
+        <!-- Skeleton Cards -->
+        <div class="vehicle-card skeleton-card"></div>
+        <div class="vehicle-card skeleton-card"></div>
+        <div class="vehicle-card skeleton-card"></div>
+        <div class="vehicle-card skeleton-card"></div>
+        <div class="vehicle-card skeleton-card"></div>
+        <div class="vehicle-card skeleton-card"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Booking Modal -->
+  <div class="modal-backdrop" id="booking-modal">
+    <div class="modal" style="max-width:520px">
+      <div class="modal__header">
+        <h2 class="modal__title">Reserve Vehicle</h2>
+        <button class="modal__close" onclick="closeModal()">✕</button>
+      </div>
+
+      <!-- Vehicle Summary -->
+      <div class="booking-summary" id="modal-vehicle-summary"></div>
+
+      <!-- Duration Picker -->
+      <div class="form-group" style="margin-top:1.25rem">
+        <label for="booking-hours">Rental Duration</label>
+        <div class="duration-picker">
+          <button class="duration-btn" onclick="adjustHours(-1)">−</button>
+          <div class="duration-display">
+            <span id="hours-display">2</span>
+            <span class="duration-unit">hours</span>
+          </div>
+          <button class="duration-btn" onclick="adjustHours(1)">+</button>
+        </div>
+        <input type="range" id="booking-hours" min="1" max="72" value="2"
+               oninput="syncHoursFromSlider(this.value)" class="hour-slider" />
+      </div>
+
+      <!-- Price Breakdown -->
+      <div class="price-breakdown" id="price-breakdown">
+        <div class="price-row">
+          <span>Hourly rate</span>
+          <span id="calc-rate">₹0/hr</span>
+        </div>
+        <div class="price-row">
+          <span>Duration</span>
+          <span id="calc-duration">0 hrs</span>
+        </div>
+        <div class="price-row">
+          <span>Rental subtotal</span>
+          <span id="calc-subtotal">₹0</span>
+        </div>
+        <div class="price-row">
+          <span>Security deposit <span style="color:var(--clr-text-3);font-size:0.75rem">(refundable)</span></span>
+          <span id="calc-deposit">₹0</span>
+        </div>
+        <div class="price-row price-row--total">
+          <span>Total</span>
+          <span id="calc-total">₹0</span>
+        </div>
+      </div>
+
+      <button class="btn btn--primary btn--full btn--lg" style="margin-top:1.5rem" id="confirm-booking-btn" onclick="confirmBooking()">
+        ⚡ Confirm Reservation
+      </button>
+    </div>
+  </div>
+
+  <!-- Success Modal -->
+  <div class="modal-backdrop" id="success-modal">
+    <div class="modal" style="text-align:center;max-width:440px">
+      <div style="font-size:4rem;margin-bottom:1rem">🎉</div>
+      <h2 style="font-size:1.4rem;font-weight:800;margin-bottom:0.5rem">Booking Confirmed!</h2>
+      <p style="color:var(--clr-text-2);font-size:0.9rem;margin-bottom:1.5rem">Your vehicle has been reserved. Your digital receipt will be emailed shortly.</p>
+      <div id="success-booking-detail" style="background:var(--clr-surface-2);border-radius:var(--radius-md);padding:1rem;margin-bottom:1.5rem;text-align:left"></div>
+      <div style="display:flex;gap:0.75rem">
+        <a href="dashboard.html" class="btn btn--ghost" style="flex:1">Dashboard</a>
+        <a href="tracker.html" class="btn btn--primary" style="flex:1" id="track-btn">📍 Track Now</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/supabase-client.js"></script>
+  <script src="assets/js/catalog.js"></script>
+</body>
+</html>

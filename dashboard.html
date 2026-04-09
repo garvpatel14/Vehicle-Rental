@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Dashboard — VehicleBook</title>
+  <meta name="description" content="View your bookings, rental credits, and manage your VehicleBook account." />
+  <link rel="stylesheet" href="assets/css/main.css" />
+  <link rel="stylesheet" href="assets/css/dashboard.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="bg-glow bg-glow--purple"></div>
+  <div class="bg-glow bg-glow--orange"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="dashboard.html" class="navbar__logo">
+      <div class="navbar__logo-icon">🚗</div>
+      VehicleBook
+    </a>
+    <ul class="navbar__nav">
+      <li><a href="dashboard.html" class="active">Dashboard</a></li>
+      <li><a href="catalog.html">Book Vehicle</a></li>
+      <li><a href="verify.html">Verification</a></li>
+      <li><a href="tracker.html">My Trip</a></li>
+    </ul>
+    <div class="navbar__actions">
+      <div class="user-avatar-btn" id="user-menu-btn" onclick="toggleUserMenu()">
+        <div class="user-avatar" id="user-avatar-initials">?</div>
+        <span id="user-display-name">Loading…</span>
+        <span>▾</span>
+      </div>
+      <div class="user-dropdown" id="user-dropdown">
+        <div class="user-dropdown__info">
+          <div class="user-dropdown__name" id="dropdown-name"></div>
+          <div class="user-dropdown__email" id="dropdown-email"></div>
+          <div id="dropdown-status" style="margin-top:0.4rem"></div>
+        </div>
+        <hr style="border-color:var(--clr-border);margin:0.5rem 0" />
+        <a href="verify.html" class="user-dropdown__item">📋 My Documents</a>
+        <a href="#" class="user-dropdown__item" onclick="signOut()">🚪 Sign Out</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="page-main">
+    <div class="container section">
+
+      <!-- Header -->
+      <div class="dash-header animate-fade-up">
+        <div>
+          <div class="section-header__label">👋 Welcome Back</div>
+          <h1 class="dash-title">Hello, <span class="text-gradient" id="greeting-name">Rider</span></h1>
+          <p style="color:var(--clr-text-2);margin-top:0.3rem">Here's what's happening with your account today.</p>
+        </div>
+        <a href="catalog.html" class="btn btn--primary btn--lg">
+          <span>⚡</span> Book a Vehicle
+        </a>
+      </div>
+
+      <!-- Verification Alert -->
+      <div class="verify-alert" id="verify-alert" style="display:none">
+        <span class="verify-alert__icon">⚠️</span>
+        <div>
+          <strong>Account not verified:</strong> Upload your Driving License and Aadhar Card to unlock all bookings.
+        </div>
+        <a href="verify.html" class="btn btn--accent btn--sm">Verify Now →</a>
+      </div>
+
+      <!-- Stats Row -->
+      <div class="grid grid-4 stats-grid animate-fade-up" style="animation-delay:0.1s">
+        <div class="stat-card">
+          <div class="stat-card__icon" style="background:rgba(108,99,255,0.15);color:var(--clr-primary)">🏍️</div>
+          <div class="stat-card__label">Active Booking</div>
+          <div class="stat-card__value" id="stat-active">—</div>
+          <div class="stat-card__sub" id="stat-active-sub">No active ride</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__icon" style="background:rgba(0,217,163,0.15);color:var(--clr-success)">✓</div>
+          <div class="stat-card__label">Total Rides</div>
+          <div class="stat-card__value" id="stat-total">0</div>
+          <div class="stat-card__sub">Lifetime bookings</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__icon" style="background:rgba(255,184,0,0.15);color:var(--clr-warning)">💰</div>
+          <div class="stat-card__label">Rental Credits</div>
+          <div class="stat-card__value" id="stat-credits">₹0</div>
+          <div class="stat-card__sub">Available balance</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__icon" style="background:rgba(255,107,53,0.15);color:var(--clr-accent)">💸</div>
+          <div class="stat-card__label">Total Spent</div>
+          <div class="stat-card__value" id="stat-spent">₹0</div>
+          <div class="stat-card__sub">All time</div>
+        </div>
+      </div>
+
+      <!-- Two Column: Active Booking + Quick Actions -->
+      <div class="grid grid-2 gap-3" style="margin-top:2rem">
+
+        <!-- Active Booking Card -->
+        <div class="card card--glow animate-fade-up" id="active-booking-card" style="animation-delay:0.2s">
+          <div class="card-header flex-between">
+            <h3 class="card-title">Active Booking</h3>
+            <span class="badge badge--success badge--dot" id="active-booking-badge" style="display:none">In Progress</span>
+          </div>
+          <div id="active-booking-content">
+            <div class="empty-state">
+              <div class="empty-state__icon">🚫</div>
+              <div class="empty-state__title">No active booking</div>
+              <p style="color:var(--clr-text-3);font-size:0.85rem;margin-top:0.5rem">Reserve a vehicle to get started!</p>
+              <a href="catalog.html" class="btn btn--primary btn--sm" style="margin-top:1rem">Browse Vehicles</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="animate-fade-up" style="animation-delay:0.25s">
+          <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;color:var(--clr-text-2)">Quick Actions</h3>
+          <div class="quick-actions-grid">
+            <a href="catalog.html" class="quick-action-btn">
+              <div class="quick-action-btn__icon" style="background:rgba(108,99,255,0.15)">🚗</div>
+              <div class="quick-action-btn__label">Browse Fleet</div>
+            </a>
+            <a href="verify.html" class="quick-action-btn">
+              <div class="quick-action-btn__icon" style="background:rgba(0,217,163,0.15)">📋</div>
+              <div class="quick-action-btn__label">My Documents</div>
+            </a>
+            <a href="tracker.html" class="quick-action-btn">
+              <div class="quick-action-btn__icon" style="background:rgba(255,184,0,0.15)">📍</div>
+              <div class="quick-action-btn__label">Live Tracker</div>
+            </a>
+            <a href="#" class="quick-action-btn" id="sos-quick-btn" onclick="sendSOS()">
+              <div class="quick-action-btn__icon" style="background:rgba(255,77,106,0.15)">🆘</div>
+              <div class="quick-action-btn__label">Emergency SOS</div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Booking History -->
+      <div class="animate-fade-up" style="margin-top:2.5rem;animation-delay:0.3s">
+        <div class="flex-between" style="margin-bottom:1.25rem">
+          <h2 style="font-size:1.2rem;font-weight:700">Booking History</h2>
+          <div class="filter-tabs" id="history-filters">
+            <button class="filter-tab active" onclick="filterHistory('all',this)">All</button>
+            <button class="filter-tab" onclick="filterHistory('active',this)">Active</button>
+            <button class="filter-tab" onclick="filterHistory('completed',this)">Completed</button>
+            <button class="filter-tab" onclick="filterHistory('cancelled',this)">Cancelled</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table id="bookings-table">
+            <thead>
+              <tr>
+                <th>Vehicle</th>
+                <th>Type</th>
+                <th>Duration</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Invoice</th>
+              </tr>
+            </thead>
+            <tbody id="bookings-tbody">
+              <tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--clr-text-2)"><div class="spinner"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/js/supabase-client.js"></script>
+  <script src="assets/js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Trip Tracker — VehicleBook</title>
+  <meta name="description" content="Track your vehicle's live location in real-time using browser geolocation and Leaflet maps." />
+  <link rel="stylesheet" href="assets/css/main.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root { --nav-height: 72px; }
+    .tracker-layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      height: calc(100vh - var(--nav-height));
+      margin-top: var(--nav-height);
+    }
+    .tracker-sidebar {
+      background: var(--clr-bg-2);
+      border-right: 1px solid var(--clr-border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 1.5rem;
+      gap: 1.25rem;
+    }
+    #map {
+      flex: 1;
+      background: #0a0b14;
+      z-index: 1;
+    }
+    /* Leaflet dark tiles */
+    .leaflet-tile { filter: brightness(0.7) invert(1) contrast(3) hue-rotate(200deg) saturate(0.3) brightness(0.7); }
+    .leaflet-container { background: #0a0b14; }
+
+    /* Trip Controls */
+    .trip-control-card {
+      background: var(--grad-card);
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+    }
+    .trip-status-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--clr-text-3);
+      flex-shrink: 0;
+      transition: background 0.3s ease;
+    }
+    .trip-status-dot.active { background: var(--clr-success); animation: pulse-dot 1.5s infinite; }
+
+    /* Speed / Accuracy Card */
+    .trip-stats-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem; }
+    .trip-stat { background: var(--clr-surface-2); border-radius: var(--radius-sm); padding: 0.75rem; text-align: center; }
+    .trip-stat__label { font-size: 0.65rem; color: var(--clr-text-3); text-transform: uppercase; font-weight: 700; letter-spacing: 0.06em; }
+    .trip-stat__value { font-size: 1.1rem; font-weight: 800; color: var(--clr-text); font-family: var(--font-display); margin-top: 0.2rem; }
+
+    /* Breadcrumb log */
+    .coord-log { display: flex; flex-direction: column; gap: 0.5rem; max-height: 220px; overflow-y: auto; }
+    .coord-log-item {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.65rem;
+      background: var(--clr-surface-2);
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      color: var(--clr-text-2);
+      animation: slideIn 0.3s ease;
+    }
+    .coord-log-item__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--clr-primary); flex-shrink: 0; }
+    .coord-log-item:first-child .coord-log-item__dot { background: var(--clr-success); }
+
+    /* SOS Button */
+    .sos-btn {
+      width: 100%; padding: 1rem;
+      background: linear-gradient(135deg, #FF4D6A, #CC0033);
+      color: #fff; border: none; border-radius: var(--radius-md);
+      font-family: var(--font-display); font-size: 1rem; font-weight: 800;
+      cursor: pointer; letter-spacing: 0.05em;
+      box-shadow: 0 4px 24px rgba(255,77,106,0.4);
+      transition: all var(--transition-base);
+      display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    }
+    .sos-btn:hover { transform: scale(1.03); box-shadow: 0 8px 32px rgba(255,77,106,0.6); }
+    .sos-btn:active { transform: scale(0.97); }
+
+    @media (max-width: 900px) {
+      .tracker-layout { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+      .tracker-sidebar { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow bg-glow--purple"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="dashboard.html" class="navbar__logo">
+      <div class="navbar__logo-icon">🚗</div>
+      VehicleBook
+    </a>
+    <ul class="navbar__nav">
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="catalog.html">Book Vehicle</a></li>
+      <li><a href="tracker.html" class="active">My Trip</a></li>
+    </ul>
+    <div class="navbar__actions">
+      <button class="btn btn--ghost btn--sm" onclick="signOut()">Sign Out</button>
+    </div>
+  </nav>
+
+  <div class="tracker-layout">
+    <!-- Sidebar Panel -->
+    <div class="tracker-sidebar">
+
+      <!-- Trip Control -->
+      <div class="trip-control-card">
+        <div class="flex-between" style="margin-bottom:1rem">
+          <h2 style="font-size:1rem;font-weight:700">Trip Control</h2>
+          <div class="flex gap-1" style="align-items:center">
+            <div class="trip-status-dot" id="gps-dot"></div>
+            <span style="font-size:0.8rem;color:var(--clr-text-2)" id="gps-label">Idle</span>
+          </div>
+        </div>
+
+        <div id="no-booking-msg" style="text-align:center;padding:1rem 0;color:var(--clr-text-2);font-size:0.875rem">
+          <div style="font-size:2rem;margin-bottom:0.5rem">📍</div>
+          No active booking found.<br/>
+          <a href="catalog.html" class="text-link">Book a vehicle first →</a>
+        </div>
+
+        <div id="booking-trip-info" style="display:none">
+          <div style="padding:0.75rem;background:var(--clr-surface-2);border-radius:var(--radius-sm);margin-bottom:1rem">
+            <div style="font-size:0.75rem;color:var(--clr-text-3);font-weight:700;text-transform:uppercase;letter-spacing:0.06em">Vehicle</div>
+            <div style="font-weight:700;margin-top:0.2rem" id="trip-vehicle-name">—</div>
+          </div>
+
+          <div style="display:flex;gap:0.75rem">
+            <button class="btn btn--success" style="flex:1" id="start-btn" onclick="startTrip()">▶ Start Trip</button>
+            <button class="btn btn--danger" style="flex:1" id="end-btn" onclick="endTrip()" disabled>■ End Trip</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Stats -->
+      <div class="trip-control-card">
+        <h3 style="font-size:0.875rem;font-weight:700;margin-bottom:0.75rem;color:var(--clr-text-2)">Live Metrics</h3>
+        <div class="trip-stats-grid">
+          <div class="trip-stat">
+            <div class="trip-stat__label">Speed</div>
+            <div class="trip-stat__value" id="stat-speed">—</div>
+          </div>
+          <div class="trip-stat">
+            <div class="trip-stat__label">Accuracy</div>
+            <div class="trip-stat__value" id="stat-accuracy">—</div>
+          </div>
+          <div class="trip-stat">
+            <div class="trip-stat__label">Updates</div>
+            <div class="trip-stat__value" id="stat-updates">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Breadcrumb Log -->
+      <div class="trip-control-card" style="flex:1">
+        <div class="flex-between" style="margin-bottom:0.75rem">
+          <h3 style="font-size:0.875rem;font-weight:700;color:var(--clr-text-2)">Location Log</h3>
+          <span class="badge badge--primary" id="log-count">0 pings</span>
+        </div>
+        <div class="coord-log" id="coord-log">
+          <div style="text-align:center;padding:1rem;color:var(--clr-text-3);font-size:0.8rem">
+            Start a trip to see location updates…
+          </div>
+        </div>
+      </div>
+
+      <!-- SOS -->
+      <button class="sos-btn" id="sos-btn" onclick="sendSOS()" disabled>
+        🆘 Emergency SOS
+      </button>
+    </div>
+
+    <!-- Map -->
+    <div id="map"></div>
+  </div>
+
+  <script src="assets/js/supabase-client.js"></script>
+  <script src="assets/js/tracker.js"></script>
+</body>
+</html>

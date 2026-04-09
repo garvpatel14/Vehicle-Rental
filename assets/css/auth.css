@@ -1,0 +1,235 @@
+/* ============================================================
+   Auth Page Styles
+   ============================================================ */
+
+.auth-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+}
+
+/* ── Hero Panel (Left) ───────────────────────────────────── */
+.auth-panel--hero {
+  background: var(--grad-hero);
+  border-right: 1px solid var(--clr-border);
+  padding: 3rem;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-panel--hero::before {
+  content: '';
+  position: absolute;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(108,99,255,0.12) 0%, transparent 70%);
+  top: -100px; right: -100px;
+  pointer-events: none;
+}
+
+.auth-brand {
+  margin-bottom: 4rem;
+  display: inline-flex;
+}
+
+.auth-hero { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+
+.auth-hero__badge { margin-bottom: 1.5rem; }
+
+.auth-hero__title {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 900;
+  line-height: 1.1;
+  margin-bottom: 1.25rem;
+  color: var(--clr-text);
+}
+
+.auth-hero__subtitle {
+  font-size: 1rem;
+  color: var(--clr-text-2);
+  line-height: 1.7;
+  max-width: 420px;
+  margin-bottom: 2.5rem;
+}
+
+.auth-features { display: flex; flex-direction: column; gap: 1.25rem; }
+
+.auth-feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-md);
+  backdrop-filter: blur(10px);
+  transition: all var(--transition-base);
+}
+
+.auth-feature:hover {
+  background: rgba(108,99,255,0.06);
+  border-color: rgba(108,99,255,0.2);
+  transform: translateX(4px);
+}
+
+.auth-feature__icon {
+  width: 40px; height: 40px;
+  background: var(--clr-surface-3);
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.auth-feature__title {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--clr-text);
+  margin-bottom: 0.15rem;
+}
+
+.auth-feature__text { font-size: 0.8rem; color: var(--clr-text-2); }
+
+/* Floating vehicle card at bottom */
+.auth-vehicle-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: rgba(27,29,53,0.8);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(20px);
+  margin-top: 2.5rem;
+  animation: float 4s ease-in-out infinite;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+
+.auth-vehicle-card__img {
+  font-size: 2rem;
+  width: 52px; height: 52px;
+  background: var(--clr-surface-3);
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.auth-vehicle-card__info { flex: 1; }
+.auth-vehicle-card__name { font-weight: 700; font-size: 0.95rem; }
+.auth-vehicle-card__meta { font-size: 0.8rem; color: var(--clr-text-2); margin-top: 0.15rem; }
+
+.auth-vehicle-card__price {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--clr-primary-light);
+}
+.auth-vehicle-card__price span { font-size: 0.8rem; font-weight: 400; color: var(--clr-text-2); }
+
+/* ── Form Panel (Right) ──────────────────────────────────── */
+.auth-panel--form {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 2rem;
+  background: var(--clr-bg-2);
+}
+
+.auth-form-wrap {
+  width: 100%;
+  max-width: 440px;
+}
+
+/* ── Auth Tabs ───────────────────────────────────────────── */
+.auth-tabs {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-md);
+  margin-bottom: 2rem;
+}
+
+.auth-tab {
+  flex: 1;
+  padding: 0.65rem;
+  border: none;
+  border-radius: calc(var(--radius-md) - 4px);
+  background: transparent;
+  color: var(--clr-text-2);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-base);
+}
+
+.auth-tab.active {
+  background: var(--grad-primary);
+  color: #fff;
+  box-shadow: var(--shadow-primary);
+}
+
+/* ── Google Button ───────────────────────────────────────── */
+.auth-google-btn {
+  height: 50px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.auth-google-btn:hover {
+  background: var(--clr-surface-2) !important;
+  border-color: rgba(255,255,255,0.15) !important;
+}
+
+/* ── Input with Eye Toggle ───────────────────────────────── */
+.input-wrap { position: relative; }
+.input-wrap .input { padding-right: 3rem; }
+.input-eye {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+  opacity: 0.5;
+  transition: opacity var(--transition-fast);
+  padding: 0.25rem;
+}
+.input-eye:hover { opacity: 1; }
+
+/* ── Checkbox Label ──────────────────────────────────────── */
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--clr-text-2);
+  cursor: pointer;
+}
+
+.checkbox-label input[type="checkbox"] {
+  width: 16px; height: 16px;
+  accent-color: var(--clr-primary);
+  cursor: pointer;
+}
+
+/* ── Text Link ───────────────────────────────────────────── */
+.text-link {
+  color: var(--clr-primary-light);
+  font-weight: 600;
+  transition: color var(--transition-fast);
+}
+.text-link:hover { color: var(--clr-primary); }
+
+/* ── Responsive ──────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .auth-layout { grid-template-columns: 1fr; }
+  .auth-panel--hero { display: none; }
+  .auth-panel--form { min-height: 100vh; }
+}

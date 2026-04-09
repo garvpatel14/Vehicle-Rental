@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login — VehicleBook</title>
+  <link rel="stylesheet" href="../assets/css/main.css" />
+  <link rel="stylesheet" href="../assets/css/auth.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    .auth-layout { grid-template-columns: 1fr; }
+    .auth-panel--form { min-height: 100vh; background: var(--clr-bg); }
+    .admin-login-wrap { max-width: 400px; width: 100%; }
+    .admin-badge { display:flex;align-items:center;gap:0.5rem;margin-bottom:2rem; }
+  </style>
+</head>
+<body>
+  <div class="bg-glow bg-glow--purple"></div>
+  <div class="auth-layout">
+    <div class="auth-panel auth-panel--form">
+      <div class="admin-login-wrap">
+        <div class="admin-badge">
+          <div class="navbar__logo-icon">🚗</div>
+          <span style="font-family:var(--font-display);font-weight:700;font-size:1.2rem">VehicleBook</span>
+          <span class="badge badge--danger" style="margin-left:0.5rem">ADMIN</span>
+        </div>
+
+        <div class="section-header" style="margin-bottom:2rem">
+          <h1 class="section-header__title" style="font-size:1.8rem">Admin Portal</h1>
+          <p style="color:var(--clr-text-2);margin-top:0.3rem;font-size:0.9rem">Restricted access. Authorised personnel only.</p>
+        </div>
+
+        <form onsubmit="handleAdminLogin(event)">
+          <div class="form-group">
+            <label for="admin-email">Admin Email</label>
+            <input type="email" id="admin-email" class="input" placeholder="admin@vehiclebook.com" required autocomplete="email" />
+          </div>
+          <div class="form-group" style="margin-bottom:2rem">
+            <label for="admin-pass">Password</label>
+            <div class="input-wrap">
+              <input type="password" id="admin-pass" class="input" placeholder="••••••••" required autocomplete="current-password" />
+              <button type="button" class="input-eye" onclick="togglePwd('admin-pass',this)">👁️</button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn--primary btn--full btn--lg" id="admin-login-btn">
+            🔐 Sign In to Admin
+          </button>
+        </form>
+
+        <div style="margin-top:1.5rem;text-align:center">
+          <a href="../index.html" class="text-link" style="font-size:0.85rem;color:var(--clr-text-3)">← Back to User Login</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/js/supabase-client.js"></script>
+  <script>
+    // Check already logged in as admin
+    (async () => {
+      const user = await getCurrentUser();
+      if (user) {
+        const { data: p } = await _supabase.from('profiles').select('role').eq('id', user.id).single();
+        if (p?.role === 'admin') window.location.href = 'dashboard.html';
+      }
+    })();
+
+    function togglePwd(id, btn) {
+      const i = document.getElementById(id);
+      const hidden = i.type === 'password';
+      i.type = hidden ? 'text' : 'password';
+      btn.textContent = hidden ? '🙈' : '👁️';
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const btn   = document.getElementById('admin-login-btn');
+      const email = document.getElementById('admin-email').value.trim();
+      const pass  = document.getElementById('admin-pass').value;
+
+      btn.classList.add('btn--loading'); btn.disabled = true;
+
+      const { data, error } = await _supabase.auth.signInWithPassword({ email, password: pass });
+      if (error) {
+        showToast(error.message, 'error');
+        btn.classList.remove('btn--loading'); btn.disabled = false;
+        return;
+      }
+
+      const { data: profile } = await _supabase.from('profiles').select('role').eq('id', data.user.id).single();
+      if (profile?.role !== 'admin') {
+        await _supabase.auth.signOut();
+        showToast('Access denied. This account is not an admin.', 'error');
+        btn.classList.remove('btn--loading'); btn.disabled = false;
+        return;
+      }
+
+      showToast('Welcome, Admin! Redirecting…', 'success');
+      setTimeout(() => window.location.href = 'dashboard.html', 800);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — VehicleBook</title>
+  <link rel="stylesheet" href="../assets/css/main.css" />
+  <link rel="stylesheet" href="../assets/css/admin.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+  <div class="bg-glow bg-glow--purple"></div>
+
+  <!-- Admin Sidebar -->
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="admin-sidebar__logo">
+        <div class="navbar__logo-icon">🚗</div>
+        <div>
+          <div style="font-family:var(--font-display);font-weight:700;font-size:0.95rem">VehicleBook</div>
+          <div style="font-size:0.7rem;color:var(--clr-danger);font-weight:700;text-transform:uppercase;letter-spacing:0.08em">Admin Panel</div>
+        </div>
+      </div>
+
+      <nav class="admin-nav">
+        <a href="dashboard.html" class="admin-nav__item active" id="nav-dashboard">
+          <span>📊</span> Dashboard
+        </a>
+        <a href="verify-users.html" class="admin-nav__item" id="nav-verify">
+          <span>👤</span> User Verification
+          <span class="admin-nav__badge" id="pending-count-badge" style="display:none">0</span>
+        </a>
+        <a href="vehicles.html" class="admin-nav__item" id="nav-vehicles">
+          <span>🚗</span> Fleet Management
+        </a>
+        <a href="bookings.html" class="admin-nav__item" id="nav-bookings">
+          <span>📋</span> All Bookings
+        </a>
+        <a href="fleet-map.html" class="admin-nav__item" id="nav-fleet">
+          <span>🗺️</span> Fleet Map
+        </a>
+      </nav>
+
+      <div class="admin-sidebar__footer">
+        <div style="font-size:0.8rem;color:var(--clr-text-3);margin-bottom:0.75rem">Signed in as</div>
+        <div style="font-weight:600;font-size:0.875rem" id="admin-name">Admin</div>
+        <button class="btn btn--ghost btn--sm btn--full" style="margin-top:0.75rem" onclick="signOut()">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+      <!-- Top Bar -->
+      <div class="admin-topbar">
+        <div>
+          <h1 class="admin-page-title">Dashboard Overview</h1>
+          <p class="admin-page-sub">Fleet status, metrics, and SOS alerts</p>
+        </div>
+        <div class="flex gap-2" style="align-items:center">
+          <div class="admin-time" id="admin-time"></div>
+          <div class="flex gap-1 align-center">
+            <div style="width:8px;height:8px;border-radius:50%;background:var(--clr-success);animation:pulse-dot 1.5s infinite"></div>
+            <span style="font-size:0.8rem;color:var(--clr-text-2)">Real-time</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="grid grid-4 gap-3 animate-fade-up">
+        <div class="stat-card">
+          <div class="stat-card__icon" style="background:rgba(108,99,255,0.15);color:var(--clr-primary)">🚗</div>
+          <div class="stat-card__label">Total Fleet</div>
+          <div class="stat-card__value" id="stat-fleet">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__icon" style="background:rgba(0,217,163,0.15);color:var(--clr-success)">🟢</div>
+          <div class="stat-card__label">Available</div>
+          <div class="stat-card__value" id="stat-available">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__icon" style="background:rgba(255,184,0,0.15);color:var(--clr-warning)">🔄</div>
+          <div class="stat-card__label">In Transit</div>
+          <div class="stat-card__value" id="stat-transit">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__icon" style="background:rgba(255,77,106,0.15);color:var(--clr-danger)">⚠️</div>
+          <div class="stat-card__label">Pending KYC</div>
+          <div class="stat-card__value" id="stat-pending">—</div>
+        </div>
+      </div>
+
+      <!-- Two-column: SOS Alerts + Recent Bookings -->
+      <div class="grid grid-2 gap-3 animate-fade-up" style="animation-delay:0.15s;margin-top:2rem">
+
+        <!-- SOS Alerts -->
+        <div class="card">
+          <div class="card-header flex-between">
+            <h2 class="card-title" style="display:flex;align-items:center;gap:0.5rem">
+              🆘 SOS Alerts
+              <span class="badge badge--danger badge--dot" id="sos-live-badge" style="display:none">Live</span>
+            </h2>
+            <button class="btn btn--ghost btn--sm" onclick="loadSOS()">Refresh</button>
+          </div>
+          <div id="sos-list">
+            <div class="empty-state" style="padding:2rem">
+              <div class="empty-state__icon">✅</div>
+              <div class="empty-state__title">No active SOS alerts</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Active Bookings -->
+        <div class="card">
+          <div class="card-header flex-between">
+            <h2 class="card-title">Active Bookings</h2>
+            <a href="fleet-map.html" class="btn btn--ghost btn--sm">View Map →</a>
+          </div>
+          <div id="active-bookings-list" style="display:flex;flex-direction:column;gap:0.5rem"></div>
+        </div>
+      </div>
+
+      <!-- Revenue Chart Placeholder -->
+      <div class="card animate-fade-up" style="animation-delay:0.25s;margin-top:2rem">
+        <div class="card-header flex-between">
+          <h2 class="card-title">📈 Revenue Overview</h2>
+          <div class="filter-tabs">
+            <button class="filter-tab active">7 Days</button>
+            <button class="filter-tab">30 Days</button>
+            <button class="filter-tab">All Time</button>
+          </div>
+        </div>
+        <div id="revenue-stats" class="grid grid-3 gap-3" style="margin-top:1rem"></div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="../assets/js/supabase-client.js"></script>
+  <script src="../assets/js/admin.js"></script>
+</body>
+</html>

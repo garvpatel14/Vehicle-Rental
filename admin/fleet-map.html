@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fleet Map — Admin VehicleBook</title>
+  <link rel="stylesheet" href="../assets/css/main.css" />
+  <link rel="stylesheet" href="../assets/css/admin.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    body { overflow: hidden; }
+    #fleet-map { flex: 1; min-height: 0; }
+    .leaflet-tile { filter: brightness(0.65) invert(1) contrast(3) hue-rotate(200deg) saturate(0.3) brightness(0.7); }
+    .leaflet-container { background: #0a0b14; }
+  </style>
+</head>
+<body>
+  <div class="fleet-layout">
+    <!-- Sidebar -->
+    <div class="fleet-sidebar">
+      <div class="fleet-sidebar__header">
+        <div>
+          <div style="font-weight:700;font-size:1rem">🗺️ Fleet Command</div>
+          <div style="font-size:0.75rem;color:var(--clr-text-2);margin-top:0.15rem">
+            <span class="badge badge--success badge--dot">Live</span>
+          </div>
+        </div>
+        <a href="dashboard.html" class="btn btn--ghost btn--sm">← Back</a>
+      </div>
+
+      <!-- Geofence Controls -->
+      <div style="padding:1rem;border-bottom:1px solid var(--clr-border)">
+        <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:var(--clr-text-3);margin-bottom:0.75rem">Geofence Boundary</div>
+        <div style="display:flex;gap:0.5rem;flex-direction:column">
+          <div style="font-size:0.8rem;color:var(--clr-text-2)">
+            Center: <span id="geofence-center" style="font-family:monospace">Not set</span>
+          </div>
+          <div style="font-size:0.8rem;color:var(--clr-text-2)">
+            Radius: <span id="geofence-radius-display">5 km</span>
+          </div>
+          <div style="display:flex;gap:0.5rem">
+            <button class="btn btn--primary btn--sm" style="flex:1" onclick="setGeofenceHere()">📍 Set Center</button>
+            <select class="input" style="flex:1;padding:0.4rem;font-size:0.8rem" onchange="updateGeofenceRadius(this.value)">
+              <option value="3000">3 km</option>
+              <option value="5000" selected>5 km</option>
+              <option value="10000">10 km</option>
+              <option value="20000">20 km</option>
+              <option value="50000">50 km</option>
+            </select>
+          </div>
+        </div>
+        <div id="geofence-alerts" style="margin-top:0.75rem"></div>
+      </div>
+
+      <!-- Vehicle List -->
+      <div class="fleet-vehicle-list" id="fleet-vehicle-list">
+        <div style="text-align:center;padding:2rem;color:var(--clr-text-2);font-size:0.875rem">
+          <div class="spinner"></div>
+          Loading vehicles…
+        </div>
+      </div>
+    </div>
+
+    <!-- Map -->
+    <div id="fleet-map"></div>
+  </div>
+
+  <script src="../assets/js/supabase-client.js"></script>
+  <script src="../assets/js/fleet-map.js"></script>
+</body>
+</html>

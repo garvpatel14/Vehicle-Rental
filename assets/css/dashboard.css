@@ -1,0 +1,237 @@
+/* ============================================================
+   Dashboard Styles
+   ============================================================ */
+
+/* ── Dashboard Header ─────────────────────────────────────── */
+.dash-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.dash-title {
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+/* ── Verification Alert ───────────────────────────────────── */
+.verify-alert {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  background: rgba(255,184,0,0.08);
+  border: 1px solid rgba(255,184,0,0.3);
+  border-radius: var(--radius-md);
+  margin-bottom: 1.5rem;
+  font-size: 0.9rem;
+  color: var(--clr-text);
+  animation: slideIn 0.4s ease;
+}
+
+.verify-alert__icon { font-size: 1.3rem; flex-shrink: 0; }
+
+/* ── Stats Grid ───────────────────────────────────────────── */
+.stats-grid { margin-bottom: 0; }
+
+.stat-card {
+  animation: fadeInUp 0.5s ease forwards;
+  opacity: 0;
+}
+.stat-card:nth-child(1) { animation-delay: 0.1s; }
+.stat-card:nth-child(2) { animation-delay: 0.2s; }
+.stat-card:nth-child(3) { animation-delay: 0.3s; }
+.stat-card:nth-child(4) { animation-delay: 0.4s; }
+
+/* ── Card Header ──────────────────────────────────────────── */
+.card-header { margin-bottom: 1.25rem; }
+.card-title { font-size: 1rem; font-weight: 700; }
+
+/* ── Active Booking Card Content ─────────────────────────── */
+.active-booking-details { display: flex; flex-direction: column; gap: 0.75rem; }
+
+.booking-vehicle-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: var(--clr-surface-2);
+  border-radius: var(--radius-md);
+}
+
+.booking-vehicle-icon {
+  font-size: 2rem;
+  width: 56px; height: 56px;
+  background: var(--clr-surface-3);
+  border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.booking-vehicle-name { font-weight: 700; font-size: 1.05rem; }
+.booking-vehicle-sub  { font-size: 0.8rem; color: var(--clr-text-2); margin-top: 0.2rem; }
+
+.booking-info-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.booking-info-cell {
+  padding: 0.75rem;
+  background: var(--clr-surface-2);
+  border-radius: var(--radius-sm);
+}
+
+.booking-info-cell__label { font-size: 0.75rem; color: var(--clr-text-3); text-transform: uppercase; font-weight: 600; margin-bottom: 0.25rem; }
+.booking-info-cell__value { font-weight: 600; font-size: 0.9rem; }
+
+.booking-actions { display: flex; gap: 0.75rem; margin-top: 0.5rem; }
+
+/* ── Quick Actions Grid ───────────────────────────────────── */
+.quick-actions-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.quick-action-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 1rem 1.25rem;
+  background: var(--grad-card);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  color: var(--clr-text);
+  cursor: pointer;
+  transition: all var(--transition-base);
+}
+
+.quick-action-btn:hover {
+  border-color: rgba(108,99,255,0.3);
+  background: var(--clr-surface-2);
+  transform: translateY(-2px);
+}
+
+.quick-action-btn__icon {
+  width: 40px; height: 40px;
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.quick-action-btn__label { font-size: 0.875rem; font-weight: 600; }
+
+/* ── Filter Tabs ──────────────────────────────────────────── */
+.filter-tabs {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-sm);
+}
+
+.filter-tab {
+  padding: 0.35rem 0.85rem;
+  border: none;
+  border-radius: calc(var(--radius-sm) - 2px);
+  background: transparent;
+  color: var(--clr-text-2);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.filter-tab.active {
+  background: var(--clr-primary);
+  color: #fff;
+}
+
+/* ── User Avatar Menu ─────────────────────────────────────── */
+.user-avatar-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.85rem 0.4rem 0.4rem;
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--clr-text);
+  transition: all var(--transition-fast);
+  position: relative;
+}
+
+.user-avatar-btn:hover {
+  border-color: var(--clr-border-focus);
+  background: var(--clr-surface-2);
+}
+
+.user-avatar {
+  width: 32px; height: 32px;
+  background: var(--grad-primary);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.user-dropdown {
+  position: absolute;
+  top: calc(var(--nav-height) - 8px);
+  right: 1.5rem;
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-md);
+  padding: 0.75rem;
+  min-width: 220px;
+  box-shadow: var(--shadow-lg);
+  z-index: 999;
+  display: none;
+  animation: fadeInUp 0.2s ease;
+}
+
+.user-dropdown.open { display: block; }
+
+.user-dropdown__info { padding: 0.5rem 0.5rem 0.75rem; }
+.user-dropdown__name { font-weight: 700; font-size: 0.95rem; }
+.user-dropdown__email { font-size: 0.8rem; color: var(--clr-text-2); margin-top: 0.15rem; }
+
+.user-dropdown__item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-sm);
+  color: var(--clr-text-2);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: all var(--transition-fast);
+}
+
+.user-dropdown__item:hover {
+  color: var(--clr-text);
+  background: var(--clr-surface-2);
+}
+
+/* ── Responsive ──────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .dash-header { flex-direction: column; align-items: flex-start; }
+  .quick-actions-grid { grid-template-columns: 1fr 1fr; }
+  .booking-info-row { grid-template-columns: 1fr; }
+}

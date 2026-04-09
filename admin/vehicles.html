@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fleet Management — Admin VehicleBook</title>
+  <link rel="stylesheet" href="../assets/css/main.css" />
+  <link rel="stylesheet" href="../assets/css/admin.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="bg-glow bg-glow--purple"></div>
+
+  <div class="admin-layout">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="admin-sidebar__logo">
+        <div class="navbar__logo-icon">🚗</div>
+        <div>
+          <div style="font-family:var(--font-display);font-weight:700;font-size:0.95rem">VehicleBook</div>
+          <div style="font-size:0.7rem;color:var(--clr-danger);font-weight:700;text-transform:uppercase;letter-spacing:0.08em">Admin Panel</div>
+        </div>
+      </div>
+      <nav class="admin-nav">
+        <a href="dashboard.html"   class="admin-nav__item">📊 Dashboard</a>
+        <a href="verify-users.html" class="admin-nav__item">👤 User Verification</a>
+        <a href="vehicles.html"    class="admin-nav__item active">🚗 Fleet Management</a>
+        <a href="bookings.html"    class="admin-nav__item">📋 All Bookings</a>
+        <a href="fleet-map.html"   class="admin-nav__item">🗺️ Fleet Map</a>
+      </nav>
+      <div class="admin-sidebar__footer">
+        <button class="btn btn--ghost btn--sm btn--full" onclick="signOut()">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <div>
+          <h1 class="admin-page-title">Fleet Management</h1>
+          <p class="admin-page-sub">Add, edit, and manage your vehicle inventory</p>
+        </div>
+        <button class="btn btn--primary btn--lg" onclick="openVehicleModal()">
+          ＋ Add Vehicle
+        </button>
+      </div>
+
+      <!-- Stats Strip -->
+      <div class="grid grid-4 gap-3 animate-fade-up" style="margin-bottom:2rem">
+        <div class="stat-card">
+          <div class="stat-card__icon" style="background:rgba(108,99,255,0.15);color:var(--clr-primary)">🚗</div>
+          <div class="stat-card__label">Total Fleet</div>
+          <div class="stat-card__value" id="s-total">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__icon" style="background:rgba(0,217,163,0.15);color:var(--clr-success)">✅</div>
+          <div class="stat-card__label">Available</div>
+          <div class="stat-card__value" id="s-avail">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__icon" style="background:rgba(255,184,0,0.15);color:var(--clr-warning)">🔄</div>
+          <div class="stat-card__label">Booked</div>
+          <div class="stat-card__value" id="s-booked">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__icon" style="background:rgba(255,77,106,0.15);color:var(--clr-danger)">🔧</div>
+          <div class="stat-card__label">Maintenance</div>
+          <div class="stat-card__value" id="s-maint">—</div>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="card animate-fade-up" style="padding:1rem 1.5rem;margin-bottom:1.5rem;display:flex;gap:1rem;flex-wrap:wrap;align-items:center">
+        <div class="filter-chip-group">
+          <button class="filter-chip active" onclick="filterVehicles('all',this)">All</button>
+          <button class="filter-chip" onclick="filterVehicles('bike',this)">🏍️ Bikes</button>
+          <button class="filter-chip" onclick="filterVehicles('car',this)">🚗 Cars</button>
+        </div>
+        <div class="filter-chip-group">
+          <button class="filter-chip active" onclick="filterFuel('all',this)">All Fuel</button>
+          <button class="filter-chip" onclick="filterFuel('petrol',this)">⛽ Petrol</button>
+          <button class="filter-chip" onclick="filterFuel('ev',this)">⚡ EV</button>
+        </div>
+        <div style="flex:1"></div>
+        <input type="text" class="input" placeholder="🔍 Search vehicles…" style="max-width:220px;padding:0.5rem 1rem;font-size:0.85rem" oninput="searchVehicles(this.value)" />
+      </div>
+
+      <!-- Vehicles Table -->
+      <div class="table-wrap animate-fade-up">
+        <table>
+          <thead>
+            <tr>
+              <th>Vehicle</th>
+              <th>Type</th>
+              <th>Fuel</th>
+              <th>Rate/Hr</th>
+              <th>Deposit</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="vehicles-tbody">
+            <tr><td colspan="7" style="text-align:center;padding:3rem"><div class="spinner"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add/Edit Vehicle Modal -->
+  <div class="modal-backdrop" id="vehicle-modal">
+    <div class="modal" style="max-width:560px">
+      <div class="modal__header">
+        <h2 class="modal__title" id="modal-title">Add New Vehicle</h2>
+        <button class="modal__close" onclick="closeVehicleModal()">✕</button>
+      </div>
+
+      <form id="vehicle-form" onsubmit="saveVehicle(event)">
+        <input type="hidden" id="vehicle-id" />
+
+        <div class="grid grid-2 gap-2">
+          <div class="form-group" style="grid-column:1/-1">
+            <label for="v-name">Vehicle Name *</label>
+            <input type="text" id="v-name" class="input" placeholder="e.g. Honda Activa 6G" required />
+          </div>
+          <div class="form-group">
+            <label for="v-type">Type *</label>
+            <select id="v-type" class="input" required>
+              <option value="">Select type</option>
+              <option value="bike">🏍️ Bike</option>
+              <option value="car">🚗 Car</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="v-fuel">Fuel *</label>
+            <select id="v-fuel" class="input" required>
+              <option value="">Select fuel</option>
+              <option value="petrol">⛽ Petrol</option>
+              <option value="ev">⚡ Electric (EV)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="v-rate">Hourly Rate (₹) *</label>
+            <input type="number" id="v-rate" class="input" placeholder="e.g. 49" min="1" required />
+          </div>
+          <div class="form-group">
+            <label for="v-deposit">Security Deposit (₹) *</label>
+            <input type="number" id="v-deposit" class="input" placeholder="e.g. 1000" min="0" required />
+          </div>
+          <div class="form-group">
+            <label for="v-status">Status *</label>
+            <select id="v-status" class="input" required>
+              <option value="available">✅ Available</option>
+              <option value="booked">🔴 Booked</option>
+              <option value="maintenance">🔧 Maintenance</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="v-image">Image URL</label>
+            <input type="url" id="v-image" class="input" placeholder="https://example.com/image.jpg" />
+          </div>
+          <div class="form-group" style="grid-column:1/-1">
+            <label for="v-desc">Description</label>
+            <textarea id="v-desc" class="input" rows="3" placeholder="Short description…" style="resize:vertical"></textarea>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:0.75rem;margin-top:0.5rem">
+          <button type="submit" class="btn btn--primary" style="flex:1" id="save-btn">Save Vehicle</button>
+          <button type="button" class="btn btn--ghost" onclick="closeVehicleModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirm Modal -->
+  <div class="modal-backdrop" id="delete-modal">
+    <div class="modal" style="max-width:420px;text-align:center">
+      <div style="font-size:3rem;margin-bottom:1rem">🗑️</div>
+      <h2 style="font-size:1.2rem;font-weight:700;margin-bottom:0.5rem">Delete Vehicle?</h2>
+      <p style="color:var(--clr-text-2);font-size:0.9rem;margin-bottom:1.5rem">
+        This will permanently remove <strong id="delete-vehicle-name"></strong> from the fleet. This cannot be undone.
+      </p>
+      <div style="display:flex;gap:0.75rem">
+        <button class="btn btn--ghost" style="flex:1" onclick="closeDeleteModal()">Cancel</button>
+        <button class="btn btn--danger" style="flex:1" id="confirm-delete-btn" onclick="confirmDelete()">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/js/supabase-client.js"></script>
+  <script>
+    // ── State ─────────────────────────────────────────────────
+    let allVehicles = [];
+    let displayedVehicles = [];
+    let activeTypeFilter = 'all';
+    let activeFuelFilter = 'all';
+    let searchQuery = '';
+    let deletingId = null;
+
+    // ── Init ──────────────────────────────────────────────────
+    (async () => {
+      await requireAdmin('../index.html');
+      await loadVehicles();
+    })();
+
+    async function loadVehicles() {
+      const { data, error } = await _supabase
+        .from('vehicles')
+        .select('*')
+        .order('type').order('name');
+
+      if (error) { showToast('Failed to load vehicles', 'error'); return; }
+      allVehicles = data || [];
+      updateStats(); applyFilters();
+    }
+
+    function updateStats() {
+      const s = (status) => allVehicles.filter(v => v.status === status).length;
+      document.getElementById('s-total').textContent  = allVehicles.length;
+      document.getElementById('s-avail').textContent  = s('available');
+      document.getElementById('s-booked').textContent = s('booked') + s('in_transit');
+      document.getElementById('s-maint').textContent  = s('maintenance');
+    }
+
+    // ── Filters ───────────────────────────────────────────────
+    function filterVehicles(val, btn) {
+      activeTypeFilter = val;
+      btn.closest('.filter-chip-group').querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      applyFilters();
+    }
+    function filterFuel(val, btn) {
+      activeFuelFilter = val;
+      btn.closest('.filter-chip-group').querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      applyFilters();
+    }
+    function searchVehicles(q) { searchQuery = q.toLowerCase(); applyFilters(); }
+
+    function applyFilters() {
+      displayedVehicles = allVehicles.filter(v => {
+        if (activeTypeFilter !== 'all' && v.type !== activeTypeFilter) return false;
+        if (activeFuelFilter !== 'all' && v.fuel !== activeFuelFilter) return false;
+        if (searchQuery && !v.name.toLowerCase().includes(searchQuery)) return false;
+        return true;
+      });
+      renderTable();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('vehicles-tbody');
+      if (!displayedVehicles.length) {
+        tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state" style="padding:2rem">
+          <div class="empty-state__icon">🔍</div>
+          <div class="empty-state__title">No vehicles found</div>
+        </div></td></tr>`;
+        return;
+      }
+
+      const statusMap = {
+        available:   ['badge--success', '✅ Available'],
+        booked:      ['badge--danger',  '🔴 Booked'],
+        in_transit:  ['badge--warning', '🔄 In Transit'],
+        maintenance: ['badge--info',    '🔧 Maintenance']
+      };
+
+      tbody.innerHTML = displayedVehicles.map(v => {
+        const icon = v.type === 'bike' ? '🏍️' : '🚗';
+        const [badgeCls, badgeTxt] = statusMap[v.status] || ['badge--info', v.status];
+        return `
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:0.75rem">
+                ${v.image_url
+                  ? `<img src="${v.image_url}" style="width:40px;height:40px;border-radius:8px;object-fit:cover;background:var(--clr-surface-2)" onerror="this.outerHTML='<span style=font-size:1.5rem>${icon}</span>'" />`
+                  : `<span style="font-size:1.5rem">${icon}</span>`
+                }
+                <div>
+                  <div style="font-weight:600">${v.name}</div>
+                  ${v.description ? `<div style="font-size:0.75rem;color:var(--clr-text-2);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${v.description}</div>` : ''}
+                </div>
+              </div>
+            </td>
+            <td><span class="badge badge--primary">${v.type === 'bike' ? '🏍️ Bike' : '🚗 Car'}</span></td>
+            <td><span class="badge badge--${v.fuel === 'ev' ? 'success' : 'warning'}">${v.fuel === 'ev' ? '⚡ EV' : '⛽ Petrol'}</span></td>
+            <td style="font-weight:700;color:var(--clr-primary-light)">${formatCurrency(v.hourly_rate)}</td>
+            <td style="color:var(--clr-text-2)">${formatCurrency(v.security_deposit)}</td>
+            <td><span class="badge ${badgeCls}">${badgeTxt}</span></td>
+            <td>
+              <div style="display:flex;gap:0.4rem">
+                <button class="btn btn--ghost btn--sm" onclick="editVehicle('${v.id}')">✏️ Edit</button>
+                <button class="btn btn--danger btn--sm" onclick="deleteVehicle('${v.id}')">🗑️</button>
+                ${v.status !== 'available'
+                  ? `<button class="btn btn--success btn--sm" onclick="resetStatus('${v.id}')">↩ Reset</button>`
+                  : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ── Add / Edit Modal ──────────────────────────────────────
+    function openVehicleModal(vehicle = null) {
+      document.getElementById('vehicle-id').value     = vehicle?.id || '';
+      document.getElementById('v-name').value         = vehicle?.name || '';
+      document.getElementById('v-type').value         = vehicle?.type || '';
+      document.getElementById('v-fuel').value         = vehicle?.fuel || '';
+      document.getElementById('v-rate').value         = vehicle?.hourly_rate || '';
+      document.getElementById('v-deposit').value      = vehicle?.security_deposit || '';
+      document.getElementById('v-status').value       = vehicle?.status || 'available';
+      document.getElementById('v-image').value        = vehicle?.image_url || '';
+      document.getElementById('v-desc').value         = vehicle?.description || '';
+      document.getElementById('modal-title').textContent = vehicle ? '✏️ Edit Vehicle' : '＋ Add New Vehicle';
+      document.getElementById('vehicle-modal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeVehicleModal() {
+      document.getElementById('vehicle-modal').classList.remove('open');
+      document.body.style.overflow = '';
+      document.getElementById('vehicle-form').reset();
+    }
+
+    function editVehicle(id) {
+      const v = allVehicles.find(v => v.id === id);
+      if (v) openVehicleModal(v);
+    }
+
+    async function saveVehicle(e) {
+      e.preventDefault();
+      const btn = document.getElementById('save-btn');
+      btn.classList.add('btn--loading'); btn.disabled = true;
+
+      const id      = document.getElementById('vehicle-id').value;
+      const payload = {
+        name:             document.getElementById('v-name').value.trim(),
+        type:             document.getElementById('v-type').value,
+        fuel:             document.getElementById('v-fuel').value,
+        hourly_rate:      parseFloat(document.getElementById('v-rate').value),
+        security_deposit: parseFloat(document.getElementById('v-deposit').value),
+        status:           document.getElementById('v-status').value,
+        image_url:        document.getElementById('v-image').value.trim() || null,
+        description:      document.getElementById('v-desc').value.trim() || null
+      };
+
+      const { error } = id
+        ? await _supabase.from('vehicles').update(payload).eq('id', id)
+        : await _supabase.from('vehicles').insert(payload);
+
+      if (error) {
+        showToast('Failed to save: ' + error.message, 'error');
+      } else {
+        showToast(id ? '✅ Vehicle updated!' : '✅ Vehicle added to fleet!', 'success');
+        closeVehicleModal();
+        await loadVehicles();
+      }
+
+      btn.classList.remove('btn--loading'); btn.disabled = false;
+    }
+
+    // ── Delete ────────────────────────────────────────────────
+    function deleteVehicle(id) {
+      const v = allVehicles.find(v => v.id === id);
+      if (!v) return;
+      deletingId = id;
+      document.getElementById('delete-vehicle-name').textContent = v.name;
+      document.getElementById('delete-modal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDeleteModal() {
+      deletingId = null;
+      document.getElementById('delete-modal').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    async function confirmDelete() {
+      if (!deletingId) return;
+      const btn = document.getElementById('confirm-delete-btn');
+      btn.classList.add('btn--loading'); btn.disabled = true;
+
+      const { error } = await _supabase.from('vehicles').delete().eq('id', deletingId);
+
+      if (error) {
+        showToast('Delete failed: ' + error.message, 'error');
+      } else {
+        showToast('🗑️ Vehicle removed from fleet.', 'success');
+        closeDeleteModal();
+        await loadVehicles();
+      }
+
+      btn.classList.remove('btn--loading'); btn.disabled = false;
+    }
+
+    async function resetStatus(id) {
+      await _supabase.from('vehicles').update({ status: 'available' }).eq('id', id);
+      showToast('Vehicle status reset to Available', 'success');
+      await loadVehicles();
+    }
+
+    // ── Close on backdrop click ───────────────────────────────
+    ['vehicle-modal','delete-modal'].forEach(id => {
+      document.getElementById(id).addEventListener('click', e => {
+        if (e.target.id === id) {
+          closeVehicleModal(); closeDeleteModal();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,284 @@
+/* ============================================================
+   Catalog Styles
+   ============================================================ */
+
+/* ── Filters Bar ──────────────────────────────────────────── */
+.filters-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 2rem;
+  border-radius: var(--radius-lg);
+}
+
+.filters-bar__group { display: flex; flex-direction: column; gap: 0.5rem; }
+.filters-bar__label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--clr-text-3); }
+.filters-bar__divider { width: 1px; height: 40px; background: var(--clr-border); }
+.filters-bar__count { font-size: 0.85rem; color: var(--clr-text-2); font-weight: 600; white-space: nowrap; }
+
+.filter-chip-group { display: flex; gap: 0.35rem; }
+
+.filter-chip {
+  padding: 0.35rem 0.85rem;
+  border: 1.5px solid var(--clr-border);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--clr-text-2);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+
+.filter-chip:hover { color: var(--clr-text); border-color: var(--clr-primary); }
+.filter-chip.active { background: var(--clr-primary); border-color: var(--clr-primary); color: #fff; }
+
+/* ── Vehicle Grid ─────────────────────────────────────────── */
+.vehicle-grid { gap: 1.25rem; }
+
+/* ── Vehicle Card ─────────────────────────────────────────── */
+.vehicle-card {
+  background: var(--grad-card);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  transition: all var(--transition-slow);
+  display: flex;
+  flex-direction: column;
+  animation: fadeInUp 0.4s ease forwards;
+  opacity: 0;
+  position: relative;
+}
+
+.vehicle-card:nth-child(1) { animation-delay: 0.05s; }
+.vehicle-card:nth-child(2) { animation-delay: 0.1s; }
+.vehicle-card:nth-child(3) { animation-delay: 0.15s; }
+.vehicle-card:nth-child(4) { animation-delay: 0.2s; }
+.vehicle-card:nth-child(5) { animation-delay: 0.25s; }
+.vehicle-card:nth-child(6) { animation-delay: 0.3s; }
+
+.vehicle-card:hover {
+  border-color: rgba(108,99,255,0.35);
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-lg), 0 0 40px rgba(108,99,255,0.12);
+}
+
+.vehicle-card--booked {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+.vehicle-card--booked:hover { transform: none; }
+
+/* ── Card Image Area ──────────────────────────────────────── */
+.vehicle-card__img-wrap {
+  height: 180px;
+  background: var(--clr-surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.vehicle-card__img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--transition-slow);
+}
+.vehicle-card:hover .vehicle-card__img-wrap img { transform: scale(1.06); }
+
+.vehicle-card__fuel-badge {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+}
+
+.vehicle-card__avail-badge {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+}
+
+/* ── Card Body ────────────────────────────────────────────── */
+.vehicle-card__body {
+  padding: 1.25rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.vehicle-card__name {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.vehicle-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--clr-text-2);
+  margin-top: 0.25rem;
+}
+
+.vehicle-card__meta-dot {
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--clr-text-3);
+}
+
+.vehicle-card__specs {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.vehicle-card__spec {
+  flex: 1;
+  padding: 0.6rem;
+  background: var(--clr-surface-2);
+  border-radius: var(--radius-sm);
+  text-align: center;
+}
+
+.vehicle-card__spec-label { font-size: 0.65rem; color: var(--clr-text-3); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em; }
+.vehicle-card__spec-value { font-size: 0.9rem; font-weight: 700; color: var(--clr-text); margin-top: 0.2rem; }
+
+.vehicle-card__price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+}
+
+.vehicle-card__price {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--clr-primary-light);
+}
+.vehicle-card__price span { font-size: 0.8rem; font-weight: 400; color: var(--clr-text-2); }
+
+.vehicle-card__deposit { font-size: 0.75rem; color: var(--clr-text-3); margin-top: 0.2rem; }
+
+.vehicle-card__book-btn { width: 100%; margin-top: 0.25rem; }
+
+/* ── Skeleton Cards ───────────────────────────────────────── */
+.skeleton-card {
+  height: 380px;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(90deg, var(--clr-surface) 25%, var(--clr-surface-2) 50%, var(--clr-surface) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease infinite, fadeInUp 0.4s ease forwards;
+  opacity: 0;
+}
+
+@keyframes skeleton-shimmer {
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
+}
+
+/* ── Booking Modal ────────────────────────────────────────── */
+.booking-summary {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: var(--clr-surface-2);
+  border-radius: var(--radius-md);
+}
+
+.booking-summary__icon { font-size: 2.5rem; flex-shrink: 0; }
+.booking-summary__name { font-weight: 700; font-size: 1rem; }
+.booking-summary__sub  { font-size: 0.8rem; color: var(--clr-text-2); margin-top: 0.2rem; }
+
+/* Duration Picker */
+.duration-picker {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--clr-surface-2);
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--clr-border);
+  margin-bottom: 0.75rem;
+}
+
+.duration-btn {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid var(--clr-border);
+  background: var(--clr-surface-3);
+  color: var(--clr-text);
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all var(--transition-fast);
+  flex-shrink: 0;
+}
+.duration-btn:hover { background: var(--clr-primary); border-color: var(--clr-primary); }
+
+.duration-display {
+  flex: 1;
+  text-align: center;
+}
+
+.duration-display span:first-child {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--clr-primary-light);
+}
+
+.duration-unit { font-size: 0.85rem; color: var(--clr-text-2); margin-left: 0.35rem; }
+
+.hour-slider {
+  width: 100%;
+  accent-color: var(--clr-primary);
+  cursor: pointer;
+}
+
+/* Price Breakdown */
+.price-breakdown {
+  background: var(--clr-surface-2);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.price-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  color: var(--clr-text-2);
+}
+
+.price-row--total {
+  border-top: 1px solid var(--clr-border);
+  padding-top: 0.6rem;
+  margin-top: 0.2rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--clr-text);
+}
+
+.price-row--total span:last-child {
+  color: var(--clr-primary-light);
+  font-size: 1.1rem;
+}
+
+/* ── Responsive ──────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .filters-bar { flex-direction: column; align-items: flex-start; }
+  .filters-bar__divider { display: none; }
+}

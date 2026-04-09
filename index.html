@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VehicleBook — Rent Smarter, Drive Freer</title>
+  <meta name="description" content="VehicleBook is a premium vehicle rental platform offering bikes and cars with real-time GPS tracking and instant booking." />
+  <link rel="stylesheet" href="assets/css/main.css" />
+  <link rel="stylesheet" href="assets/css/auth.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <!-- Background Glows -->
+  <div class="bg-glow bg-glow--purple"></div>
+  <div class="bg-glow bg-glow--orange"></div>
+
+  <!-- Split Layout -->
+  <div class="auth-layout">
+    <!-- Left Panel -->
+    <div class="auth-panel auth-panel--hero">
+      <div class="auth-panel__content">
+        <a href="#" class="navbar__logo auth-brand">
+          <div class="navbar__logo-icon">🚗</div>
+          VehicleBook
+        </a>
+        <div class="auth-hero">
+          <div class="auth-hero__badge">
+            <span class="badge badge--primary badge--dot">Live Tracking Available</span>
+          </div>
+          <h1 class="auth-hero__title">
+            Rent Smarter,<br/>
+            <span class="text-gradient">Drive Freer</span>
+          </h1>
+          <p class="auth-hero__subtitle">
+            Premium bikes & cars on demand. Real-time GPS tracking, instant booking, and secure payments — all in one place.
+          </p>
+          <div class="auth-features">
+            <div class="auth-feature">
+              <div class="auth-feature__icon">⚡</div>
+              <div>
+                <div class="auth-feature__title">Instant Booking</div>
+                <div class="auth-feature__text">Reserve in under 60 seconds</div>
+              </div>
+            </div>
+            <div class="auth-feature">
+              <div class="auth-feature__icon">📍</div>
+              <div>
+                <div class="auth-feature__title">Live GPS Tracking</div>
+                <div class="auth-feature__text">Real-time route visualization</div>
+              </div>
+            </div>
+            <div class="auth-feature">
+              <div class="auth-feature__icon">🛡️</div>
+              <div>
+                <div class="auth-feature__title">Verified & Secure</div>
+                <div class="auth-feature__text">KYC-verified fleet & drivers</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Floating Vehicle Card -->
+        <div class="auth-vehicle-card">
+          <div class="auth-vehicle-card__img">🏍️</div>
+          <div class="auth-vehicle-card__info">
+            <div class="auth-vehicle-card__name">Honda Activa 6G</div>
+            <div class="auth-vehicle-card__meta">Petrol • Bike</div>
+          </div>
+          <div class="auth-vehicle-card__price">₹39<span>/hr</span></div>
+          <span class="badge badge--success badge--dot">Available</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel — Auth Forms -->
+    <div class="auth-panel auth-panel--form">
+      <div class="auth-form-wrap">
+        <!-- Tabs -->
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">Sign In</button>
+          <button class="auth-tab" id="tab-register" onclick="switchTab('register')">Sign Up</button>
+        </div>
+
+        <!-- Login Form -->
+        <div id="form-login" class="auth-form">
+          <div class="section-header" style="margin-bottom:1.5rem">
+            <h2 class="section-header__title" style="font-size:1.6rem">Welcome back</h2>
+            <p style="color:var(--clr-text-2);font-size:0.9rem;margin-top:0.3rem">Sign in to your VehicleBook account</p>
+          </div>
+
+          <!-- Google OAuth -->
+          <button class="btn btn--ghost btn--full auth-google-btn" id="btn-google-login" onclick="signInWithGoogle()">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <path d="M17.64 9.2a10.34 10.34 0 00-.164-1.84H9v3.48h4.844a4.14 4.14 0 01-1.796 2.716v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.614z" fill="#4285F4"/>
+              <path d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 009 18z" fill="#34A853"/>
+              <path d="M3.964 10.71A5.41 5.41 0 013.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 000 9c0 1.452.348 2.827.957 4.042l3.007-2.332z" fill="#FBBC05"/>
+              <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 00.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z" fill="#EA4335"/>
+            </svg>
+            Continue with Google
+          </button>
+
+          <div class="divider">or sign in with email</div>
+
+          <form id="login-form" onsubmit="handleLogin(event)">
+            <div class="form-group">
+              <label for="login-email">Email Address</label>
+              <input type="email" id="login-email" class="input" placeholder="you@example.com" required autocomplete="email" />
+            </div>
+            <div class="form-group">
+              <label for="login-password">Password</label>
+              <div class="input-wrap">
+                <input type="password" id="login-password" class="input" placeholder="Enter your password" required autocomplete="current-password" />
+                <button type="button" class="input-eye" onclick="togglePwd('login-password', this)">👁️</button>
+              </div>
+            </div>
+            <div class="flex-between" style="margin-bottom:1.25rem">
+              <label class="checkbox-label">
+                <input type="checkbox" id="remember-me" />
+                <span>Remember me</span>
+              </label>
+              <a href="#" class="text-link">Forgot password?</a>
+            </div>
+            <button type="submit" class="btn btn--primary btn--full btn--lg" id="login-btn">
+              Sign In
+            </button>
+          </form>
+        </div>
+
+        <!-- Register Form -->
+        <div id="form-register" class="auth-form" style="display:none">
+          <div class="section-header" style="margin-bottom:1.5rem">
+            <h2 class="section-header__title" style="font-size:1.6rem">Create account</h2>
+            <p style="color:var(--clr-text-2);font-size:0.9rem;margin-top:0.3rem">Join VehicleBook and start riding</p>
+          </div>
+
+          <button class="btn btn--ghost btn--full auth-google-btn" onclick="signInWithGoogle()">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <path d="M17.64 9.2a10.34 10.34 0 00-.164-1.84H9v3.48h4.844a4.14 4.14 0 01-1.796 2.716v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.614z" fill="#4285F4"/>
+              <path d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 009 18z" fill="#34A853"/>
+              <path d="M3.964 10.71A5.41 5.41 0 013.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 000 9c0 1.452.348 2.827.957 4.042l3.007-2.332z" fill="#FBBC05"/>
+              <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 00.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z" fill="#EA4335"/>
+            </svg>
+            Sign up with Google
+          </button>
+
+          <div class="divider">or sign up with email</div>
+
+          <form id="register-form" onsubmit="handleRegister(event)">
+            <div class="form-group">
+              <label for="reg-name">Full Name</label>
+              <input type="text" id="reg-name" class="input" placeholder="Your full name" required />
+            </div>
+            <div class="form-group">
+              <label for="reg-email">Email Address</label>
+              <input type="email" id="reg-email" class="input" placeholder="you@example.com" required />
+            </div>
+            <div class="form-group">
+              <label for="reg-phone">Phone Number</label>
+              <input type="tel" id="reg-phone" class="input" placeholder="+91 98765 43210" required />
+            </div>
+            <div class="form-group">
+              <label for="reg-password">Password</label>
+              <div class="input-wrap">
+                <input type="password" id="reg-password" class="input" placeholder="Min. 8 characters" required minlength="8" />
+                <button type="button" class="input-eye" onclick="togglePwd('reg-password', this)">👁️</button>
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:1.25rem">
+              <label class="checkbox-label" style="font-size:0.85rem;color:var(--clr-text-2)">
+                <input type="checkbox" id="terms-agree" required />
+                <span>I agree to the <a href="#" class="text-link">Terms of Service</a> and <a href="#" class="text-link">Privacy Policy</a></span>
+              </label>
+            </div>
+            <button type="submit" class="btn btn--primary btn--full btn--lg" id="register-btn">
+              Create Account
+            </button>
+          </form>
+        </div>
+
+        <!-- Admin link -->
+        <div style="text-align:center;margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--clr-border)">
+          <a href="admin/index.html" class="text-link" style="font-size:0.85rem;color:var(--clr-text-3)">
+            🔐 Admin Login
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/supabase-client.js"></script>
+  <script src="assets/js/auth.js"></script>
+</body>
+</html>
